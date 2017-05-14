@@ -23,16 +23,30 @@ If you have any suggested changes:
 
 # Syntax & formatting
 
-When several developers are involved in writing CSS on the same project(s), it is only a matter of time before one of them starts doing things their own way. Code guidelines that promote consistency not only prevent this, but also help when it comes to reading and updating the code.
+With several developers working with the same CSS on multiple projects, it is inevitable that each will do it in their own way. Code guidelines that promote consistency not only prevent this, but also help when it comes to reading and updating the code.
 
-Roughly, we want (shamelessly inspired by [CSS Guidelines](http://cssguidelin.es/#syntax-and-formatting)):
+Roughly, we want (taken from [CSS Guidelines](http://cssguidelin.es/#syntax-and-formatting)):
 
 * two (2) spaces indents, no tabs;
-* ideally, 80-characters wide lines;
+* ideally, 80-characters wide lines (will most likely be indicated by a vertical white line in your text editor if you use Sublime Text);
 * properly written multi-line CSS rules;
 * meaningful use of whitespace.
 
-{% include snippets/syntax/01/index.html %}
+```css
+// Yep
+.foo {
+  display: block;
+  overflow: hidden;
+  padding: 0 1em;
+}
+
+// Nope
+.foo {
+    display: block; overflow: hidden;
+
+    padding: 0 1em;
+}
+```
 
 ## Strings
 
