@@ -187,7 +187,7 @@ The thing is, those functions often do not provide the expected result. On the o
 
 The benefit of using `mix` rather than one of the two aforementioned functions is that it will progressively go to black (or white) as you decrease the proportion of the color, whereas `darken` and `lighten` will quickly blow out a color all the way to black or white.
 
-![Illustration of the difference between lighten/darken and mix by KatieK](http://pasteboard.co/8fe9cad6-8af1-e64d-bef3-87b1c3ab1716)
+![Illustration of the difference between lighten/darken and mix by KatieK](https://d33wubrfki0l68.cloudfront.net/61202ec6c279f628010a14f25445ce99a0004f5e/9d157/assets/images/lighten-darken-mix_huge.png)
 
 ## Lists
 
@@ -253,15 +253,25 @@ Maps should be written as follows:
 
 Illustration:
 
-{% include snippets/syntax/21/index.html %}
+```CSS
+// Yep
+$breakpoints: (
+  'small': 767px,
+  'medium': 992px,
+  'large': 1200px,
+);
 
-Write-ups about Sass maps are many given how longed-for this feature was. Here are 3 that I recommend: [Using Sass Maps](http://www.sitepoint.com/using-sass-maps/), [Extra Map functions in Sass](http://www.sitepoint.com/extra-map-functions-sass/), [Real Sass, Real Maps](http://blog.grayghostvisuals.com/sass/real-sass-real-maps/).
+// Nope
+$breakpoints: ( small: 767px, medium: 992px, large: 1200px );
+```
+
+Write-ups about Sass maps are many given how longed-for this feature was. Here are 3 recommended: [Using Sass Maps](http://www.sitepoint.com/using-sass-maps/), [Extra Map functions in Sass](http://www.sitepoint.com/extra-map-functions-sass/), [Real Sass, Real Maps](http://blog.grayghostvisuals.com/sass/real-sass-real-maps/).
 
 ## CSS Ruleset
 
 At this point, this is mostly revising what everybody knows, but here is how a CSS ruleset should be written (at least, according to most guidelines, including [CSS Guidelines](http://cssguidelin.es/#anatomy-of-a-ruleset)):
 
-* related selectors on the same line; unrelated selectors on new lines;
+* selectors on new lines;
 * the opening brace (`{`) spaced from the last selector by a single space;
 * each declaration on its own new line;
 * a space after the colon (`:`);
@@ -271,7 +281,22 @@ At this point, this is mostly revising what everybody knows, but here is how a C
 
 Illustration:
 
-{% include snippets/syntax/24/index.html %}
+```CSS
+// Yep
+.foo, .foo-bar,
+.baz {
+  display: block;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+// Nope
+.foo,
+.foo-bar, .baz {
+    display: block;
+    overflow: hidden;
+    margin: 0 auto }
+```
 
 Adding to those CSS-related guidelines, we want to pay attention to:
 
