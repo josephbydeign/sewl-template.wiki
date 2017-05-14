@@ -1,13 +1,14 @@
 
 # Introduction
 
-This style guide is a (very scaled down) fork of [CSS Guidelines](http://cssguidelin.es/) and [Sass Guidelines](https://sass-guidelin.es/). Feel free to have a read of both of them as they both contain a lot of great information and interesting thoughts.
+This style guide is a (very scaled down) fork of [CSS Guidelines](http://cssguidelin.es/) and [Sass Guidelines](https://sass-guidelin.es/). Feel free to have a read of both of them as they both contain a lot of great information and interesting thoughts. But to be clear, anything from this document overrides what could be said in the both of the above Styleguides.
 
 
 ## Why a styleguide
 
-This styleguide provides a set of guidelines to enable everyone to write code that is consistent, but also follows CSS and Sass best practices. Stick to these guidelines as much as possible, but not so much as to limit your productivity. This styleguide can also act as a brief overview of Sass and CSS and can be used as a reference tool.  
+This styleguide provides a set of guidelines to enable everyone to write code that is consistent, but also follows CSS and Sass best practices. Stick to these guidelines as much as possible, but not so much as to inhibit your productivity. This styleguide can also act as a brief overview of Sass and CSS and could be used as a reference tool.  
 
+## Key Point
 CSS is a simple language. Sass, being intended to write CSS, should not get much more complex than regular CSS. The [KISS principle](http://en.wikipedia.org/wiki/KISS_principle) (Keep It Simple Stupid) is key here and may even take precedence over the [DRY principle](http://en.wikipedia.org/wiki/Don%27t_repeat_yourself) (Don’t Repeat Yourself) in some circumstances.
 
 Sometimes, it’s better to repeat a little to keep the code maintainable, rather than building a top-heavy, unwieldy, unnecessarily complicated system that is completely unmaintainable because it is overly complex.
@@ -15,12 +16,12 @@ Sometimes, it’s better to repeat a little to keep the code maintainable, rathe
 
 ## Contributing
 
-If you have any suggested changes then clone this wiki and then create a pull request with a note about your suggested changes for reviewing.
+If you have any suggested changes: 
+* clone this wiki 
+* then create a pull request with a note about your suggested changes for reviewing.
 
 
 # Syntax & formatting
-
-If you ask me, the very first thing a styleguide should do is describe the way we want our code to look.
 
 When several developers are involved in writing CSS on the same project(s), it is only a matter of time before one of them starts doing things their own way. Code guidelines that promote consistency not only prevent this, but also help when it comes to reading and updating the code.
 
