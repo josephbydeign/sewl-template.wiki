@@ -56,48 +56,9 @@ Believe it or not, strings play quite a large role in both CSS and Sass ecosyste
 
 To avoid any potential issue with character encoding, it is highly recommended to force [UTF-8](http://en.wikipedia.org/wiki/UTF-8) encoding in the [main stylesheet](#main-file) using the `@charset` directive. Make sure it is the very first element of the stylesheet and there is no character of any kind before it.
 
-{% include snippets/syntax/02/index.html %}
-
-### Quotes
-
-CSS does not require strings to be quoted, not even those containing spaces. Take font-family names for instance: it doesn’t matter whether you wrap them in quotes for the CSS parser.
-
-Because of this, Sass *also* does not require strings to be quoted. Even better (and *luckily*, you’ll concede), a quoted string is strictly equivalent to its unquoted twin (e.g. `'abc'` is strictly equal to `abc`).
-
-That being said, languages that do not require strings to be quoted are definitely a minority and so, **strings should always be wrapped with single quotes** (`'`) in Sass (single being easier to type than double on *qwerty* keyboards). Besides consistency with other languages, including CSS’ cousin JavaScript, there are several reasons for this choice:
-
-* color names are treated as colors when unquoted, which can lead to serious issues;
-* most syntax highlighters will choke on unquoted strings;
-* it helps general readability;
-* there is no valid reason not to quote strings.
-
-{% include snippets/syntax/03/index.html %}
-
-<div class="note">
-  <p>As per the CSS specifications, the <code>@charset</code> directive should be declared in double quotes <a href="http://www.w3.org/TR/css3-syntax/#charset-rule">to be considered valid</a>. However, Sass takes care of this when compiling to CSS so the authoring has no impact on the final result. You can safely stick to single quotes, even for <code>@charset</code>.</p>
-</div>
-
-### Strings as CSS values
-
-Specific CSS values (identifiers) such as `initial` or `sans-serif` require not to be quoted. Indeed, the declaration `font-family: 'sans-serif'` will silently fail because CSS is expecting an identifier, not a quoted string. Because of this, we do not quote those values.
-
-{% include snippets/syntax/04/index.html %}
-
-Hence, we can make a distinction between strings intended to be used as CSS values (CSS identifiers) like in the previous example, and strings when sticking to the Sass data type, for instance map keys.
-
-We don't quote the former, but we do wrap the latter in single quotes.
-
-### Strings containing quotes
-
-If a string contains one or several single quotes, one might consider wrapping the string with double quotes (`"`) instead, in order to avoid escaping characters within the string.
-
-{% include snippets/syntax/05/index.html %}
-
-### URLs
-
-URLs should be quoted as well, for the same reasons as above:
-
-{% include snippets/syntax/06/index.html %}
+```css
+@charset 'utf-8';
+```
 
 ## Numbers
 
@@ -107,45 +68,52 @@ In Sass, number is a data type including everything from unitless numbers to len
 
 Numbers should display leading zeros before a decimal value less than one. Never display trailing zeros.
 
-{% include snippets/syntax/07/index.html %}
+```css
+// Yep
+.foo {
+  padding: 2em;
+  opacity: 0.5;
+}
 
-<div class="note">
-  <p>In Sublime Text and other editors providing a regular-expression powered search and replace, it is very easy to add a leading zero to (most if not all) float numbers. Simply replace <code>\s+\.(\d+)</code> with <code>\ 0.$1</code>. Do not forget the space before the <code>0</code> though.</p>
-</div>
+// Nope
+.foo {
+  padding: 2.0em;
+  opacity: .5;
+}
+```
+
+> In Sublime Text and other editors providing a regular-expression powered search and replace, it is very easy to add a leading zero to (most if not all) float numbers. Simply replace `\s+\.(\d+)` with `\ 0.$1`. Do not forget the space before the `0` though.
+
 
 ### Units
 
-When dealing with lengths, a `0` value should never ever have a unit.
+When dealing with lengths, a `0` value shouldn't have a unit.
 
-{% include snippets/syntax/08/index.html %}
+```css
+// Yep
+$length: 0;
 
-<div class="note">
-  <p>Beware, this practice should be limited to lengths only. Having a unitless zero for a time property such as <code>transition-delay</code> is not allowed. Theoretically, if a unitless zero is specified for a duration, the declaration is deemed invalid and should be discarded. Not all browsers are that strict, but some are. Long story short: only omit the unit for lengths.</p>
-</div>
+// Nope
+$length: 0em;
+```
 
-The most common mistake I can think of regarding numbers in Sass, is thinking that units are just some strings that can be safely appended to a number. While that sounds true, it is certainly not how units work. Think of units as algebraic symbols. For instance, in the real world, multiplying 5 inches by 5 inches gives you 25 square inches. The same logic applies to Sass.
-
-To add a unit to a number, you have to multiply this number by *1 unit*.
-
-{% include snippets/syntax/09/index.html %}
-
-Note that adding *0 member of that unit* also works, but I would rather recommend the aforementioned method since adding *0 unit* can be a bit confusing. Indeed, when trying to convert a number to another compatible unit, adding 0 will not do the trick. More on that [in this article](http://css-tricks.com/snippets/sass/correctly-adding-unit-number/).
-
-{% include snippets/syntax/10/index.html %}
-
-In the end, it really depends on what you are trying to achieve. Just keep in mind that adding the unit as a string is not a good way to proceed.
-
-To remove the unit of a value, you have to divide it by *one unit of its kind*.
-
-{% include snippets/syntax/11/index.html %}
-
-Appending a unit as a string to a number results in a string, preventing any additional operation on the value. Slicing the numeric part of a number with a unit also results in a string. This is not what you want. [Use lengths, not strings](http://hugogiraudel.com/2013/09/03/use-lengths-not-strings/).
+> Beware, this practice should be limited to lengths only. Having a unitless zero for a time property such as <code>transition-delay</code> is not allowed. Theoretically, if a unitless zero is specified for a duration, the declaration is deemed invalid and should be discarded. Not all browsers are that strict, but some are. Long story short: only omit the unit for lengths. 
 
 ### Calculations
 
 **Top-level numeric calculations should always be wrapped in parentheses**. Not only does this requirement dramatically improve readability, it also prevents some edge cases by forcing Sass to evaluate the contents of the parentheses.
 
-{% include snippets/syntax/12/index.html %}
+```CSS
+// Yep
+.foo {
+  width: (100% / 3);
+}
+
+// Nope
+.foo {
+  width: 100% / 3;
+}
+```
 
 ### Magic numbers
 
@@ -153,9 +121,17 @@ Appending a unit as a string to a number results in a string, preventing any add
 
 Needless to say **magic numbers are a plague and should be avoided at all costs**. When you cannot manage to find a reasonable explanation for why a number works, add an extensive comment explaining how you got there and why you think it works. Admitting you don’t know why something works is still more helpful to the next developer than them having to figure out what’s going on from scratch.
 
-{% include snippets/syntax/13/index.html %}
+```CSS
+/**
+ * 1. Magic number. This value is the lowest I could find to align the top of
+ * `.foo` with its parent. Ideally, we should fix it properly.
+ */
+.foo {
+  top: 0.327em; /* 1 */
+}
+```
 
-On topic, CSS-Tricks has a [terrific article](http://css-tricks.com/magic-numbers-in-css/) about magic numbers in CSS that I encourage you to read.
+[CSS-Tricks has an article](http://css-tricks.com/magic-numbers-in-css/) about magic numbers in CSS that is worth a read.
 
 ## Colors
 
@@ -169,35 +145,37 @@ Sass is so useful when it comes to manipulating colors that articles have flouri
 
 ### Color formats
 
-In order to make colors as simple as they can be, my advice would be to respect the following order of preference for color formats:
-
-1. [HSL notation](http://en.wikipedia.org/wiki/HSL_and_HSV);
-1. [RGB notation](http://en.wikipedia.org/wiki/RGB_color_model);
-1. Hexadecimal notation (lowercase and shortened).
-
 CSS color keywords should not be used, unless for rapid prototyping. Indeed, they are English words and some of them do a pretty bad job at describing the color they represent, especially for non-native speakers. On top of that, keywords are not perfectly semantic; for instance `grey` is actually darker than `darkgrey`, and the confusion between `grey` and `gray` can lead to inconsistent usages of this color.
-
-The HSL representation is not only the easiest one for the human brain to comprehend<sup>[citation needed]</sup>, it also makes it easy for stylesheet authors to tweak the color by adjusting the hue, saturation and lightness individually.
-
-RGB still has the benefit of showing right away if the color is more of a blue, a green or a red. Therefore it might be better than HSL in some situations, especially when describing a pure red, green or blue. Although it does not make it easy to build a color from the three parts.
-
-Lastly, hexadecimal is close to indecipherable for the human mind. Use it only as a last resort if you have to.
-
-{% include snippets/syntax/14/index.html %}
 
 When using HSL or RGB notation, always add a single space after a comma (`,`) and no space between parentheses (`(`, `)`) and content.
 
-{% include snippets/syntax/15/index.html %}
+```CSS
+// Yep
+.foo {
+  color: rgba(0, 0, 0, 0.1);
+  background: hsl(300, 100%, 100%);
+}
+
+// Nope
+.foo {
+  color: rgba(0,0,0,0.1);
+  background: hsl( 300, 100%, 100% );
+}
+```
 
 ### Colors and variables
 
 When using a color more than once, store it in a variable with a meaningful name representing the color.
 
-{% include snippets/syntax/16/index.html %}
+```CSS
+$sass-pink: hsl(330, 50%, 60%);
+```
 
 Now you are free to use this variable wherever you want. However, if your usage is strongly tied to a theme, I would advise against using the variable as is. Instead, store it in another variable with a name explaining how it should be used.
 
-{% include snippets/syntax/17/index.html %}
+```CSS
+$main-theme-color: $sass-pink;
+```
 
 Doing this would prevent a theme change leading to something like `$sass-pink: blue`. [This article](http://davidwalsh.name/sass-color-variables-dont-suck) does a good job at explaining why thinking your color variables through is important.
 
@@ -209,15 +187,7 @@ The thing is, those functions often do not provide the expected result. On the o
 
 The benefit of using `mix` rather than one of the two aforementioned functions is that it will progressively go to black (or white) as you decrease the proportion of the color, whereas `darken` and `lighten` will quickly blow out a color all the way to black or white.
 
-{% include images/color-functions.html %}
-
-If you don’t want to write the `mix` function every time, you can create two easy-to-use functions `tint` and `shade` (which are also a part of [Compass](http://compass-style.org/reference/compass/helpers/colors/#shade)) to do the same thing:
-
-{% include snippets/syntax/18/index.html %}
-
-<div class="note">
-  <p>The <a href="http://sass-lang.com/documentation/Sass/Script/Functions.html#scale_color-instance_method"><code>scale-color</code></a> function is designed to scale properties more fluidly by taking into account how high or low they already are. It should provide results that are as nice as <code>mix</code>’s but with a clearer calling convention. The scaling factor isn’t exactly the same though.</p>
-</div>
+![Illustration of the difference between lighten/darken and mix by KatieK](http://pasteboard.co/6fySFShPe.png)
 
 ## Lists
 
@@ -231,11 +201,38 @@ Lists should respect the following guidelines:
 * always wrapped in parenthesis;
 * trailing comma if multilines, not if inlined.
 
-{% include snippets/syntax/19/index.html %}
+```CSS
+// Yep
+$font-stack: ('Helvetica', 'Arial', sans-serif);
+
+// Yep
+$font-stack: (
+  'Helvetica',
+  'Arial',
+  sans-serif,
+);
+
+// Nope
+$font-stack: 'Helvetica' 'Arial' sans-serif;
+
+// Nope
+$font-stack: 'Helvetica', 'Arial', sans-serif;
+
+// Nope
+$font-stack: ('Helvetica', 'Arial', sans-serif,);
+```
 
 When adding new items to a list, always use the provided API. Do not attempt to add new items manually.
 
-{% include snippets/syntax/20/index.html %}
+```CSS
+$shadows: (0 42px 13.37px hotpink);
+
+// Yep
+$shadows: append($shadows, $shadow, comma);
+
+// Nope
+$shadows: $shadows, $shadow;
+```
 
 In [this article](http://hugogiraudel.com/2013/07/15/understanding-sass-lists/), I go through a lot of tricks and tips to handle and manipulate lists correctly in Sass.
 
