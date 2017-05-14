@@ -48,11 +48,7 @@ Roughly, we want (taken from [CSS Guidelines](http://cssguidelin.es/#syntax-and-
 }
 ```
 
-## Strings
-
-Believe it or not, strings play quite a large role in both CSS and Sass ecosystems. Most CSS values are either lengths or identifiers, so it actually is quite crucial to stick to some guidelines when dealing with strings in Sass.
-
-### Encoding
+## Encoding
 
 To avoid any potential issue with character encoding, it is highly recommended to force [UTF-8](http://en.wikipedia.org/wiki/UTF-8) encoding in the [main stylesheet](#main-file) using the `@charset` directive. Make sure it is the very first element of the stylesheet and there is no character of any kind before it.
 
@@ -136,12 +132,6 @@ Needless to say **magic numbers are a plague and should be avoided at all costs*
 ## Colors
 
 Colors occupy an important place in the CSS language. Naturally, Sass ends up being a valuable ally when it comes to manipulating colors, mostly by providing a handful of [powerful functions](http://sass-lang.com/documentation/Sass/Script/Functions.html).
-
-Sass is so useful when it comes to manipulating colors that articles have flourished all over the internet about this very topic. May I recommend a few reads:
-
-* [How to Programmatically Go From One Color to Another](http://thesassway.com/advanced/how-to-programtically-go-from-one-color-to-another-in-sass)
-* [Using Sass to Build Color Palettes](http://www.sitepoint.com/using-sass-build-color-palettes/)
-* [Dealing with Color Schemes in Sass](http://www.sitepoint.com/dealing-color-schemes-sass/)
 
 ### Color formats
 
@@ -234,8 +224,6 @@ $shadows: append($shadows, $shadow, comma);
 $shadows: $shadows, $shadow;
 ```
 
-In [this article](http://hugogiraudel.com/2013/07/15/understanding-sass-lists/), I go through a lot of tricks and tips to handle and manipulate lists correctly in Sass.
-
 ## Maps
 
 With Sass, stylesheet authors can define maps — the Sass term for associative arrays, hashes or even JavaScript objects. A map is a data structure associating keys to values. Both keys and values can be of any data type, including maps although I would not recommend using complex data types as map keys, if only for the sake of sanity.
@@ -264,8 +252,6 @@ $breakpoints: (
 // Nope
 $breakpoints: ( small: 767px, medium: 992px, large: 1200px );
 ```
-
-Write-ups about Sass maps are many given how longed-for this feature was. Here are 3 recommended: [Using Sass Maps](http://www.sitepoint.com/using-sass-maps/), [Extra Map functions in Sass](http://www.sitepoint.com/extra-map-functions-sass/), [Real Sass, Real Maps](http://blog.grayghostvisuals.com/sass/real-sass-real-maps/).
 
 ## CSS Ruleset
 
@@ -308,131 +294,97 @@ Adding to those CSS-related guidelines, we want to pay attention to:
 
 Illustration:
 
-{% include snippets/syntax/25/index.html %}
+```
+.foo, .foo-bar,
+.baz {
+  $length: 42em;
+
+  @include ellipsis;
+  @include size($length);
+  display: block;
+  overflow: hidden;
+  margin: 0 auto;
+
+  &:hover {
+    color: red;
+  }
+
+  @include respond-to('small') {
+    overflow: visible;
+  }
+}
+```
 
 ## Declaration Sorting
 
-I cannot think of many topics where opinions are as divided as they are regarding declaration sorting in CSS. Concretely, there are two factions here:
+There are three common ways of sorting declarations:
 
-* sticking to the alphabetical order;
-* ordering declarations by type (position, display, colors, font, miscellaneous…).
+* Alphabetical ordering
+* ordering declarations by type (position, display, colors, font, miscellaneous…)
+* Concentric CSS (sub-variation of ordering by type)
 
-There are pros and cons for both ways. On one hand, alphabetical order is universal (at least for languages using the latin alphabet) so there is no argument about sorting one property before another. However, it seems extremely weird to me to see properties such as `bottom` and `top` not right next to each other. Why should animations appear before the display type? There are a lot of oddities with alphabetical ordering.
+### Alphabetical ordering
 
-{% include snippets/syntax/26/index.html %}
+Alphabetical order is universal (at least for languages using the latin alphabet) so there is no argument about sorting one property before another. However, this raises the question as to why `bottom` and `top` are not right next to each other or why should animations appear before the display type? There are a lot of oddities with alphabetical ordering.
 
-On the other hand, ordering properties by type makes perfect sense. Every font-related declarations are gathered, `top` and `bottom` are reunited and reading a ruleset kind of feels like reading a short story. But unless you stick to some conventions like [Idiomatic CSS](https://github.com/necolas/idiomatic-css), there is a lot of room for interpretation in this way of doing things. Where would `white-space` go: font or display? Where does `overflow` belong exactly? What is the property order within a group (it could be alphabetical, oh the irony)?
+```CSS
+.foo {
+  background: black;
+  bottom: 0;
+  color: white;
+  font-weight: bold;
+  font-size: 1.5em;
+  height: 100px;
+  overflow: hidden;
+  position: absolute;
+  right: 0;
+  width: 100px;
+}
+```
 
-{% include snippets/syntax/27/index.html %}
+### Ordering by type
 
-There is also another interesting subtree of type ordering called [Concentric CSS](https://github.com/brandon-rhodes/Concentric-CSS), that seems to be quite popular as well. Basically, Concentric CSS relies on the box-model to define an order: starts outside, moves inward.
+Ordering properties by type makes perfect sense as well. Every font-related declarations are gathered, `top` and `bottom` are reunited and reading a ruleset kind of feels like reading a short story. But there is a lot of room for interpretation in this way of doing things. Where would `white-space` go: font or display? Where does `overflow` belong exactly? What is the property order within a group (it could be alphabetical, oh the irony)?
 
-{% include snippets/syntax/28/index.html %}
+```CSS
+.foo {
+  height: 100px;
+  width: 100px;
+  overflow: hidden;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: black;
+  color: white;
+  font-weight: bold;
+  font-size: 1.5em;
+}
+```
 
-I must say I cannot decide myself. A [recent poll on CSS-Tricks](http://css-tricks.com/poll-results-how-do-you-order-your-css-properties/) determined that over 45% developers order their declarations by type against 14% alphabetically. Also, there are 39% that go full random, including myself.
+### Concentric-CSS
 
-{% include images/order-poll.html %}
+There is also another interesting subtree of type ordering called [Concentric CSS](https://github.com/brandon-rhodes/Concentric-CSS). Concentric CSS relies on the box-model to define an order: starts outside, moves inward.
 
-Because of this, I will not impose a choice in this styleguide. Pick the one you prefer, as long as you are consistent throughout your stylesheets (i.e. not the *random* option).
+```CSS
+.foo {
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: black;
+  overflow: hidden;
+  color: white;
+  font-weight: bold;
+  font-size: 1.5em;
+}
+```
 
-<div class="note">
-  <p>A <a href="http://peteschuster.com/2014/12/reduce-file-size-css-sorting/">recent study</a> shows that using <a href="https://github.com/csscomb/csscomb.js">CSS Comb</a> (which uses <a href="https://github.com/csscomb/csscomb.js/blob/master/config/csscomb.json">type ordering</a>) for sorting CSS declarations ends up shortening the average file size under Gzip compression by 2.7%, compared to 1.3% when sorting alphabetically.</p>
-</div>
-
-## Selector Nesting
-
-One particular feature Sass provides that is being overly misused by many developers is *selector nesting*. Selector nesting offers a way for stylesheet authors to compute long selectors by nesting shorter selectors within each others.
-
-### General rule
-
-For instance, the following Sass nesting:
-
-{% include snippets/syntax/29/index.html %}
-
-… will generate this CSS:
-
-{% include snippets/syntax/30/index.html %}
-
-Along the same lines, since Sass 3.3 it is possible to use the current selector reference (`&`) to generate advanced selectors. For instance:
-
-{% include snippets/syntax/31/index.html %}
-
-… will generate this CSS:
-
-{% include snippets/syntax/32/index.html %}
-
-This method is often used along with [BEM naming conventions](http://csswizardry.com/2013/01/mindbemding-getting-your-head-round-bem-syntax/) to generate `.block__element` and `.block--modifier` selectors based on the original selector (i.e. `.block` in this case).
-
-<div class="note">
-  <p>While it might be anecdotal, generating new selectors from the current selector reference (<code>&</code>) makes those selectors unsearchable in the codebase since they do not exist per se.</p>
-</div>
-
-The problem with selector nesting is that it ultimately makes code more difficult to read. One has to mentally compute the resulting selector out of the indentation levels; it is not always quite obvious what the CSS will end up being.
-
-This statement becomes truer as selectors get longer and references to the current selector (`&`) more frequent. At some point, the risk of losing track and not being able to understand what’s going on anymore is so high that it is not worth it.
-
-To prevent such situations, we talked a lot about [the Inception rule](http://thesassway.com/beginner/the-inception-rule) a few years back. It advised against nesting more than 3 levels deep, as a reference to the movie Inception from Christopher Nolan. I would be more drastic and recommend to **avoid selector nesting as much as possible**. 
-
-While there are obviously a few exceptions to this rule as we’ll see in the next section, this opinion seems to be quite popular. You can read about it more in details in [Beware of Selector Nesting](http://www.sitepoint.com/beware-selector-nesting-sass/) and [Avoid nested selectors for more modular CSS](http://thesassway.com/intermediate/avoid-nested-selectors-for-more-modular-css).
-
-### Exceptions
-
-For starters, it is allowed and even recommended to nest pseudo-classes and pseudo-elements within the initial selector.
-
-{% include snippets/syntax/33/index.html %}
-
-Using selector nesting for pseudo-classes and pseudo-elements not only makes sense (because it deals with closely related selectors), it also helps keep everything about a component at the same place.
-
-Also, when using component-agnostic state classes such as `.is-active`, it is perfectly fine to nest it under the component’s selector to keep things tidy.
-
-{% include snippets/syntax/34/index.html %}
-
-Last but not least, when styling an element because it happens to be contained within another specific element, it is also fine to use nesting to keep everything about the component at the same place.
-
-{% include snippets/syntax/35/index.html %}
-
-As with everything, the specifics are somewhat irrelevant, consistency is key. If you feel fully confident with selector nesting, then use selector nesting. Just make sure your whole team is okay with that.
+> A <a href="http://peteschuster.com/2014/12/reduce-file-size-css-sorting/">recent study</a> shows that using <a href="https://github.com/csscomb/csscomb.js">CSS Comb</a> (which uses <a href="https://github.com/csscomb/csscomb.js/blob/master/config/csscomb.json">type ordering</a>) for sorting CSS declarations ends up shortening the average file size under Gzip compression by 2.7%, compared to 1.3% when sorting alphabetically.
 
 # Naming conventions
 
-In this section, we will not deal with the best CSS naming conventions for maintainability and scale; not only is that up to you, it’s also out of the scope of a Sass styleguide. I suggest those recommended by [CSS Guidelines](http://cssguidelin.es/#naming-conventions).
-
-There are a few things you can name in Sass, and it is important to name them well so the whole code base looks both consistent and easy to read:
-
-* variables;
-* functions;
-* mixins.
-
-Sass placeholders are deliberately omitted from this list since they can be considered as regular CSS selectors, thus following the same naming pattern as classes.
-
-Regarding variables, functions and mixins, we stick to something very *CSS-y*: **lowercase hyphen-delimited**, and above all meaningful.
-
-{% include snippets/naming/01/index.html %}
-
-## Constants
-
-If you happen to be a framework developer or library writer, you might find yourself dealing with variables that are not meant to be updated in any circumstances: constants. Unfortunately (or fortunately?), Sass does not provide any way to define such entities, so we have to stick to strict naming conventions to make our point.
-
-As for many languages, I suggest all-caps snakerized variables when they are constants. Not only is this a very old convention, but it also contrasts well with usual lowercased hyphenated variables.
-
-{% include snippets/naming/02/index.html %}
-
-If you really want to play with the ideas of constants in Sass, you should read [this dedicated article](http://www.sitepoint.com/dealing-constants-sass/).
-
-## Namespace
-
-If you intend to distribute your Sass code, in the case of a library, a framework, a grid system or whatever, you might want to consider namespacing all your variables, functions, mixins and placeholders so it does not conflict with anyone else’s code.
-
-For instance, if you work on a *Sassy Unicorn* project that is meant to be distributed, you could consider using `su-` as a namespace. It is specific enough to prevent any naming collisions and short enough not to be a pain to write.
-
-{% include snippets/naming/03/index.html %}
-
-[Kaelig](http://kaelig.fr) has [a very insightful article about the global CSS namespace](http://blog.kaelig.fr/post/44554267597/please-respect-the-global-css-namespace), in case this topic is of any interest to you.
-
-<div class="note">
-  <p>Note that automatic namespacing is definitely a design goal for the upcoming <code>@import</code> revamp from Sass 4.0. As that comes closer to fruition, it will become less and less useful to do manual namespacing; eventually, manually namespaced libraries may actually be harder to use.</p>
-</div>
-
+#**TO DO**
 
 # Commenting
 
@@ -453,21 +405,39 @@ And I probably forgot a lot of other various reasons as well. Commenting takes v
 
 Ideally, *any* CSS ruleset should be preceded by a C-style comment explaining the point of the CSS block. This comment also hosts numbered explanations regarding specific parts of the ruleset. For instance:
 
-{% include snippets/comments/01/index.html %}
+```CSS
+/**
+ * Helper class to truncate and add ellipsis to a string too long for it to fit
+ * on a single line.
+ * 1. Prevent content from wrapping, forcing it on a single line.
+ * 2. Add ellipsis at the end of the line.
+ */
+.ellipsis {
+  white-space: nowrap; /* 1 */
+  text-overflow: ellipsis; /* 2 */
+  overflow: hidden;
+}
+```
 
 Basically everything that is not obvious at first glance should be commented. There is no such thing as too much documentation. Remember that you cannot *comment too much*, so get on fire and write comments for everything that is worth it.
 
 When commenting a Sass-specific section, use Sass inline comments instead of a C-style block. This makes the comment invisible in the output, even in expanded mode during development.
 
-{% include snippets/comments/02/index.html %}
+```CSS
+// Add current module to the list of imported modules.
+// `!global` flag is required so it actually updates the global variable.
+$imported-modules: append($imported-modules, $module) !global;
+```
 
 Note that this way of doing things is also supported by CSS Guidelines in its [Commenting](http://cssguidelin.es/#commenting) section.
 
 ## Documentation
 
-Every variable, function, mixin and placeholder that is intended to be reused all over the codebase should be documented as part of the global API using [SassDoc](http://sassdoc.com).
+Every variable, function, mixin and placeholder that is intended to be reused all over the codebase has been documented as part of the global API using [SassDoc](http://sassdoc.com). 
 
-{% include snippets/comments/03/index.html %}
+/// Vertical rhythm baseline used all over the code base.
+/// @type Length
+$vertical-rhythm-baseline: 1.5rem;
 
 <div class="note">
   <p>Three slashes (<code>/</code>) required.</p>
@@ -478,12 +448,44 @@ SassDoc has two major roles:
 * forcing standardized comments using an annotation-based system for everything that is part of a public or private API;
 * being able to generate an HTML version of the API documentation by using any of the SassDoc endpoints (CLI tool, Grunt, Gulp, Broccoli, Node…).
 
-{% include images/sassdoc.html %}
+Here is an example of a mixin **extensively** documented with SassDoc:
 
-Here is an example of a mixin extensively documented with SassDoc:
+```CSS
+/// Mixin helping defining both `width` and `height` simultaneously.
+///
+/// @author Hugo Giraudel
+///
+/// @access public
+///
+/// @param {Length} $width - Element’s `width`
+/// @param {Length} $height [$width] - Element’s `height`
+///
+/// @example scss - Usage
+///   .foo {
+///     @include size(10em);
+///   }
+///
+///   .bar {
+///     @include size(100%, 10em);
+///   }
+///
+/// @example css - CSS output
+///   .foo {
+///     width: 10em;
+///     height: 10em;
+///   }
+///
+///   .bar {
+///     width: 100%;
+///     height: 10em;
+///   }
+@mixin size($width, $height: $width) {
+  width: $width;
+  height: $height;
+}
+```
 
-{% include snippets/comments/04/index.html %}
-
+Find the Sewl template Sass documentation [here](http://sassdoc.com).
 
 # Architecture
 
@@ -491,19 +493,12 @@ Architecting a CSS project is probably one of the most difficult things you will
 
 Fortunately, one of the main benefits of using a CSS preprocessor is having the ability to split the codebase over several files without impacting performance (like the `@import` CSS directive would do). Thanks to Sass’s overload of the `@import` directive, it is perfectly safe (and actually recommended) to use as many files as necessary in development, all compiled into a single stylesheet when going to production.
 
-On top of that, I cannot stress enough the need for folders, even on small scale projects. At home, you don’t drop every sheet of paper into the same box. You use folders; one for the house/flat, one for the bank, one for bills, and so on. There is no reason to do otherwise when structuring a CSS project. Split the codebase into meaningful separated folders so it is easy to find stuff later when you have to come back to the code.
+At home, you don’t drop every sheet of paper into the same box. You use folders; one for the house/flat, one for the bank, one for bills, and so on. There is no reason to do otherwise when structuring a CSS project. Split the codebase into meaningful separated folders so it is easy to find stuff later when you have to come back to the code.
 
-There are [a lot of popular architectures](http://www.sitepoint.com/look-different-sass-architectures/) for CSS projects: [OOCSS](http://www.smashingmagazine.com/2011/12/12/an-introduction-to-object-oriented-css-oocss/), [Atomic Design](http://bradfrost.com/blog/post/atomic-web-design/), [Bootstrap](http://getbootstrap.com/)-like, [Foundation](http://foundation.zurb.com/)-like… They all have their merits, pros and cons.
-
-I, myself, use an approach that happens to be quite similar to [SMACSS](https://smacss.com/) from [Jonathan Snook](http://snook.ca/), which focuses on keeping things simple and obvious.
-
-<div class="note">
-  <p>I have learnt that architecture is most of the time very specific to the project. Feel free to discard completely or adapt the proposed solution so that you deal with a system that suits your needs.</p>
-</div>
 
 ## Components
 
-There is a major difference between making it *work*, and making it *good*. Again, CSS is quite a messy language <sup>[citation needed]</sup>. The less CSS we have, the merrier. We don’t want to deal with megabytes of CSS code. To keep stylesheets short and efficient&mdash;and this will not be any surprise to you&mdash;it is usually a good idea to think of an interface as a collection of components.
+There is a major difference between making it *work*, and making it *good*. The less CSS we have, the merrier. We don’t want to deal with megabytes of CSS code. To keep stylesheets short and efficient&mdash;and this will not be any surprise to you&mdash;it is usually a good idea to think of an interface as a collection of components.
 
 Components can be anything, as long as they:
 
@@ -513,73 +508,81 @@ Components can be anything, as long as they:
 
 For instance, a search form should be treated as a component. It should be reusable, at different positions, on different pages, in various situations. It should not depend on its position in the DOM (footer, sidebar, main content…).
 
-Most of any interface can be thought of as little components and I highly recommend you stick to this paradigm. This will not only shorten the amount of CSS needed for the whole project, but also happens to be much easier to maintain than a chaotic mess where everything is flustered.
+Most of any interface can be thought of as little components and it is highly recommend you stick to this paradigm. This will not only shorten the amount of CSS needed for the whole project, but also happens to be much easier to maintain than a chaotic mess where everything is flustered.
 
-## Component Structure
+## The 6-1 pattern
 
-Ideally, components should exist in their own Sass partial (within the `components/` folder, as is described in the [7-1 pattern](#the-7-1-pattern)), such as `components/_button.scss`. The styles described in each component file should only be concerned with:
+The Sewl template uses the 6-1 pattern: 6 folders, 1 file (taken from [the 7-1 pattern](https://sass-guidelin.es/#the-7-1-pattern)). Basically, you have all your partials stuffed into 6 different folders, and a single file at the root level, called style.scss, which imports them all to be compiled into a CSS stylesheet.
 
-* the style of the component itself;
-* the style of the component’s variants, modifiers, and/or states;
-* the styles of the component’s descendents (i.e. children), if necessary.
-
-If you want your components to be able to be themed externally (e.g. from a theme inside the `themes/` folder), limit the declarations to only structural styles, such as dimensions (width/height), padding, margins, alignment, etc. Exclude styles such as colors, shadows, font rules, background rules, etc.
-
-A component partial can include component-specific variables, placeholders, and even mixins and functions. Keep in mind, though, that you should avoid referencing (i.e. `@import`-ing) component files from other component files, as this can make your project’s dependency graph an unmaintainable tangled mess.
-
-Here is an example of a button component partial:
-
-{% include snippets/architecture/06/index.html %}
-
-<div class="note">
-  <p>Thanks to <a href="https://twitter.com/davidkpiano">David Khourshid</a> for his help and expertise on this section.</p>
-</div>
-
-## The 7-1 pattern
-
-Back to architecture, shall we? I usually go with what I call the *7-1 pattern*: 7 folders, 1 file. Basically, you have all your partials stuffed into 7 different folders, and a single file at the root level (usually named `main.scss`) which imports them all to be compiled into a CSS stylesheet.
-
-* `base/`
-* `components/`
-* `layout/`
-* `pages/`
-* `themes/`
-* `abstracts/`
-* `vendors/`
+* `abstracts` 
+* `base` 
+* `layouts`	 
+* `options`	 
+* `partials`	 
+* `vendor`
 
 And of course:
 
 * `main.scss`
 
-<div class="note">
-  <p>If you are looking to use the 7-1 pattern, there is a <a href="https://github.com/HugoGiraudel/sass-boilerplate">boilerplate</a> ready on GitHub. It should contain everything you need to get started with this architecture.</p>
-</div>
-
-{% include images/wallpaper.html %}
+View the 6-1 pattern in the `[stylesheets/](https://github.com/josephbydeign/sewl-template/tree/master/stylesheets)` directory  
 
 Ideally, we can come up with something like this:
 
-{% include snippets/architecture/01/index.html %}
-
-<div class="note">
-  <p>Files follow the same naming conventions described above: they are hyphen-delimited.</p>
-</div>
+```CSS
+sass/
+|
+|– abstracts/
+|   |– _variables.scss    # Sass Variables
+|   |– _functions.scss    # Sass Functions
+|   |– _mixins.scss       # Sass Mixins
+|   |– _placeholders.scss # Sass Placeholders
+|
+|– base/
+|   |– _reset.scss        # Reset/normalize
+|   |– _typography.scss   # Typography rules
+|   …                     # Etc.
+|
+|– options/
+|   |– _buttons.scss      # Buttons
+|   |– _carousel.scss     # Carousel
+|   |– _cover.scss        # Cover
+|   |– _dropdown.scss     # Dropdown
+|   …                     # Etc.
+|
+|– partials/
+|   |– _navigation.scss   # Navigation
+|   |– _grid.scss         # Grid system
+|   |– _header.scss       # Header
+|   |– _footer.scss       # Footer
+|   |– _sidebar.scss      # Sidebar
+|   |– _forms.scss        # Forms
+|   …                     # Etc.
+|
+|– layouts/
+|   |– _home.scss         # Home specific styles
+|   |– _contact.scss      # Contact specific styles
+|   …                     # Etc.
+|
+|– vendors/
+|   |– _bootstrap.scss    # Bootstrap
+|   |– _jquery-ui.scss    # jQuery UI
+|   …                     # Etc.
+|
+`– main.scss              # Main Sass file
+``` 
 
 ### Base folder
 
-The `base/` folder holds what we might call the boilerplate code for the project. In there, you might find the reset file, some typographic rules, and probably a stylesheet defining some standard styles for commonly used HTML elements (that I like to call `_base.scss`).
+The `base/` folder holds the _"boilerplate"_ code for the project. In there, you will find a stylesheet, called `_base.scss`, defining global styles.
 
 * `_base.scss`
 * `_reset.scss`
 * `_typography.scss`
 
-<div class="note">
-  <p>If your project uses <em>a lot</em> of CSS animations, you might consider adding an <code>\_animations.scss</code> file in there containing the <code>@keyframes</code> definitions of all your animations. If you only use a them sporadically, let them live along the selectors that use them.</p>
-</div>
+### Partials folder
 
-### Layout folder
-
-The `layout/` folder contains everything that takes part in laying out the site or application. This folder could have stylesheets for the main parts of the site (header, footer, navigation, sidebar…), the grid system or even CSS styles for all the forms.
+The `partials/` folder contains everything that takes part in laying out the site. This folder has the stylesheets for the header, footer, navigation, burger menu, forms or anything esle that isn't an option, custom or default extra or thrid party widget.
 
 * `_grid.scss`
 * `_header.scss`
@@ -588,43 +591,20 @@ The `layout/` folder contains everything that takes part in laying out the site 
 * `_forms.scss`
 * `_navigation.scss`
 
-<div class="note">
-  <p>The <code>layout/</code> folder might also be called <code>partials/</code>, depending on what you prefer.</p>
-</div>
+### Options folder
 
-### Components folder
-
-For smaller components, there is the `components/` folder. While `layout/` is *macro* (defining the global wireframe), `components/` is more focused on widgets. It contains all kind of specific modules like a slider, a loader, a widget, and basically anything along those lines. There are usually a lot of files in `components/` since the whole site/application should be mostly composed of tiny modules.
+In the `options/` folder the specific styles for options, custom or default extras and thrid party widgets are held. For example the Sass file for `animator` would be `_animator.scss`. If applicable, there may also be a corresponding js files in the `scripts/` folder with the same name, i.e. `animator.js`. 
 
 * `_media.scss`
 * `_carousel.scss`
 * `_thumbnails.scss`
 
-<div class="note">
-  <p>The <code>components/</code> folder might also be called <code>modules/</code>, depending on what you prefer.</p>
-</div>
+### Layouts folder
 
-### Pages folder
-
-If you have page-specific styles, it is better to put them in a `pages/` folder, in a file named after the page. For instance, it’s not uncommon to have very specific styles for the home page hence the need for a `_home.scss` file in `pages/`.
+Each Sass file in this folder should correspond to a `layout` component in the Sewl file, named after the name of the `layout` component. For example the Sass file for `layout: home` would be `_home.scss`.
 
 * `_home.scss`
 * `_contact.scss`
-
-<div class="note">
-  <p>Depending on your deployment process, these files could be called on their own to avoid merging them with the others in the resulting stylesheet. It is really up to you.</p>
-</div>
-
-### Themes folder
-
-On large sites and applications, it is not unusual to have different themes. There are certainly different ways of dealing with themes but I personally like having them all in a `themes/` folder.
-
-* `_theme.scss`
-* `_admin.scss`
-
-<div class="note">
-  <p>This is very project-specific and is likely to be non-existent on many projects.</p>
-</div>
 
 ### Abstracts folder
 
@@ -637,24 +617,17 @@ The rule of thumb for this folder is that it should not output a single line of 
 * `_functions.scss`
 * `_placeholders.scss`
 
-When working on a very large project with a lot of abstract utilities, it might be interesting to group them by topic rather than type, for instance typography (`_typography.scss`), theming (`_theming.scss`), etc. Each file contains all the related helpers: variables, functions, mixins and placeholders. Doing so can make the code easier to browse and maintain, especially when files are getting very long.
-
-<div class="note">
-  <p>The <code>abstracts/</code> folder might also be called <code>utilities/</code> or <code>helpers/</code>, depending on what you prefer.</p>
-</div>
-
 ### Vendors folder
 
-And last but not least, most projects will have a `vendors/` folder containing all the CSS files from external libraries and frameworks – Normalize, Bootstrap, jQueryUI, FancyCarouselSliderjQueryPowered, and so on. Putting those aside in the same folder is a good way to say “Hey, this is not from me, not my code, not my responsibility”.
+
+Occasionally there wil be third party stylesheets from external libraries and frameworks. Putting these aside in a singular `vendors/` folder is a good way to say “Hey, this is not from me, not my code, not my responsibility”.
 
 * `_normalize.scss`
 * `_bootstrap.scss`
 * `_jquery-ui.scss`
 * `_select2.scss`
 
-If you have to override a section of any vendor, I recommend you have an 8th folder called `vendors-extensions/` in which you may have files named exactly after the vendors they overwrite.
-
-For instance, `vendors-extensions/_bootstrap.scss` is a file containing all CSS rules intended to re-declare some of Bootstrap’s default CSS. This is to avoid editing the vendor files themselves, which is generally not a good idea.
+If you have to override a section of any vendor, create an additional folder called `vendors-extensions/` in which you may have files named exactly after the vendors they overwrite. For instance, `vendors-extensions/_bootstrap.scss` is a file containing all CSS rules intended to re-declare some of Bootstrap’s default CSS. This is to avoid editing the vendor files themselves, which is generally not a good idea.
 
 ### Main file
 
@@ -672,23 +645,49 @@ Files should be imported according to the folder they live in, one after the oth
 
 In order to preserve readability, the main file should respect these guidelines:
 
-* one file per `@import`;
-* one `@import` per line;
-* no new line between two imports from the same folder;
-* a new line after the last import from a folder;
-* file extensions and leading underscores omitted.
-
-{% include snippets/architecture/02/index.html %}
-
-There is another way of importing partials that I deem valid as well. On the bright side, it makes the file more readable. On the other hand, it makes updating it slightly more painful. Anyway, I’ll let you decide which is best, it does not matter much. For this way of doing, the main file should respect these guidelines:
-
 * one `@import` per folder;
 * a linebreak after `@import`;
 * each file on its own line;
 * a new line after the last import from a folder;
 * file extensions and leading underscores omitted.
 
-{% include snippets/architecture/03/index.html %}
+```CSS
+@import
+  'abstracts/variables',
+  'abstracts/functions',
+  'abstracts/mixins',
+  'abstracts/placeholders';
+
+@import
+  'vendors/bootstrap',
+  'vendors/jquery-ui';
+
+@import
+  'base/reset',
+  'base/typography';
+
+@import
+  'layout/navigation',
+  'layout/grid',
+  'layout/header',
+  'layout/footer',
+  'layout/sidebar',
+  'layout/forms';
+
+@import
+  'components/buttons',
+  'components/carousel',
+  'components/cover',
+  'components/dropdown';
+
+@import
+  'pages/home',
+  'pages/contact';
+
+@import
+  'themes/theme',
+  'themes/admin';
+```
 
 ## About globbing
 
