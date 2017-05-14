@@ -52,7 +52,7 @@ Roughly, we want (taken from [CSS Guidelines](http://cssguidelin.es/#syntax-and-
 
 To avoid any potential issue with character encoding, it is highly recommended to force [UTF-8](http://en.wikipedia.org/wiki/UTF-8) encoding in the [main stylesheet](#main-file) using the `@charset` directive. Make sure it is the very first element of the stylesheet and there is no character of any kind before it.
 
-```html
+```css
 @charset 'utf-8';
 ```
 
