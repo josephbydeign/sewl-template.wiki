@@ -875,7 +875,23 @@ Always put the variable part on the left side of the statement, and the (un)expe
 When using conditional statements within a function to return a different result based on some condition, always make sure the function still has a `@return` statement outside of any conditional block.
 
 ```CSS
+// Yep
+@function dummy($condition) {
+  @if $condition {
+    @return true;
+  }
 
+  @return false;
+}
+
+// Nope
+@function dummy($condition) {
+  @if $condition {
+    @return true;
+  } @else {
+    @return false;
+  }
+}
 ```
 
 # Loops
@@ -888,11 +904,23 @@ However, the presence of loops usually implies moderately complex logic that pro
 
 The `@each` loop is definitely the most-used out of the three loops provided by Sass. It provides a clean API to iterate over a list or a map.
 
+```CSS
+@each $theme in $themes {
+  .section-#{$theme} {
+    background-color: map-get($colors, $theme);
+  }
+}
 ```
 
 When iterating on a map, always use `$key` and `$value` as variable names to enforce consistency.
 
-{% include snippets/loops/02/index.html %}
+```CSS
+@each $key, $value in $map {
+  .section-#{$key} {
+    background-color: $value;
+  }
+}
+```
 
 Also be sure to respect those guidelines to preserve readability:
 
@@ -903,7 +931,13 @@ Also be sure to respect those guidelines to preserve readability:
 
 The `@for` loop might be useful when combined with CSS’ `:nth-*` pseudo-classes. Except for these scenarios, prefer an `@each` loop if you *have to* iterate over something.
 
-{% include snippets/loops/03/index.html %}
+```CSS
+@for $i from 1 through 10 {
+  .foo:nth-of-type(#{$i}) {
+    border-color: hsl($i * 36, 50%, 50%);
+  }
+}
+```
 
 Always use `$i` as a variable name to stick to the usual convention and unless you have a really good reason to, never use the `to` keyword: always use `through`. Many developers do not even know Sass offers this variation; using it might lead to confusion.
 
@@ -932,7 +966,18 @@ Now, there is a lot of room in a Sass project for warnings and errors. Basically
 
 Take this function from [Sass-MQ](https://github.com/sass-mq/sass-mq) attempting to convert a `px` value to `em`, for instance:
 
-{% include snippets/errors/01/index.html %}
+```CSS
+@function mq-px2em($px, $base-font-size: $mq-base-font-size) {
+  @if unitless($px) {
+    @warn 'Assuming #{$px} to be in pixels, attempting to convert it into pixels.';
+    @return mq-px2em($px + 0px);
+  } @else if unit($px) == em {
+    @return $px;
+  }
+
+  @return ($px / $base-font-size) * 1em;
+}
+```
 
 If the value happens to be unitless, the function assumes the value is meant to be expressed in pixels. At this point, an assumption may be risky so the user should be warned that the software did something that could be considered unexpected.
 
@@ -942,133 +987,32 @@ Errors, unlike warnings, prevent the compiler from going any further. Basically,
 
 As an example, let’s say you build a getter function to access values from a specific map. You could throw an error if the requested key does not exist in the map.
 
-{% include snippets/errors/02/index.html %}
+```CSS
+/// Z-indexes map, gathering all Z layers of the application
+/// @access private
+/// @type Map
+/// @prop {String} key - Layer’s name
+/// @prop {Number} value - Z value mapped to the key
+$z-indexes: (
+  'modal': 5000,
+  'dropdown': 4000,
+  'default': 1,
+  'below': -1,
+);
+
+/// Get a z-index value from a layer name
+/// @access public
+/// @param {String} $layer - Layer's name
+/// @return {Number}
+/// @require $z-indexes
+@function z($layer) {
+  @if not map-has-key($z-indexes, $layer) {
+    @error 'There is no layer named `#{$layer}` in $z-indexes. '
+         + 'Layer should be one of #{map-keys($z-indexes)}.';
+  }
+
+  @return map-get($z-indexes, $layer);
+}
+```
 
 For more information on how to use `@error` efficiently, [this introduction about error handling](http://webdesign.tutsplus.com/tutorials/an-introduction-to-error-handling-in-sass--cms-19996) should help you.
-
-# Tools
-
-What’s nice about a CSS preprocessor as popular as Sass is that it comes with a whole ecosystem of frameworks, plugins, libraries and tools. After 8 years of existence, we are getting closer and closer to the point where [everything that can be written in Sass has been written in Sass](http://hugogiraudel.com/2014/10/27/rethinking-atwoods-law/).
-
-However my advice would to be to lower the number of dependencies to the strict minimum. Managing dependencies is some sort of hell you don’t want to be part of. Plus, there is little to no need for external dependencies when it comes to Sass.
-
-## Compass
-
-[Compass](http://compass-style.org/) is the main [Sass framework](http://www.sitepoint.com/compass-or-bourbon-sass-frameworks/) out there. Developed by [Chris Eppstein](https://twitter.com/chriseppstein), one of the two core designers of Sass, I don’t see it dramatically losing in popularity for a while, if you want my opinion.
-
-Still, [I do not use Compass anymore](http://www.sitepoint.com/dont-use-compass-anymore/), the main reason is that it slows Sass down a lot. Ruby Sass is quite slow in itself, so adding more Ruby and more Sass on top of it doesn’t really help.
-
-The thing is, we use very little from the whole framework. Compass is huge. Cross-browser compatibility mixins is just the tip of the iceberg. Math functions, image helpers, spriting… There is so much that can be done with this great piece of software.
-
-Unfortunately, this is all sugar and there is no killer feature in there. An exception could be made of the sprite builder which is *really great*, but [Grunticon](https://github.com/filamentgroup/grunticon) and [Grumpicon](http://grumpicon.com/) do the job as well, and have the benefit of being pluggable in the build process.
-
-Anyway, I do not forbid the use of Compass although I would not recommend it either, especially since it is not LibSass-compatible (even if efforts have been made in that direction). If you feel better using it, fair enough, but I don’t think you’ll get much from it at the end of the day.
-
-<div class="note">
-  <p>Ruby Sass is currently going under some outstanding optimizations that are specifically targeted at logic-heavy styles with many functions and mixins. They should dramatically improve performance to the point where Compass and other frameworks might not be slowing Sass anymore.</p>
-</div>
-
-## Grid systems
-
-Not using a grid system is not an option now that Responsive Web Design is all over the place. To make designs look consistent and solid across all sizes, we use some sort of grid to lay out the elements. To avoid having to code this grid work over and over again, some brilliant minds made theirs reusable.
-
-Let me put this straight: I am not a big fan of grid systems. Of course I do see the potential, but I think most of them are completely overkill and are mostly used to draw red columns on a white background in nerdy designers’ speaker decks. When is the last time you thought *thank-God-I-have-this-tool-to-build-this-2-5-3.1-π-grid*? That’s right, never. Because in most cases, you just want the usual regular 12-columns grid, nothing fancy.
-
-If you are using a CSS framework for your project like [Bootstrap](http://getbootstrap.com/) or [Foundation](http://foundation.zurb.com/), chances are high it includes a grid system already in which case I would recommend to use it to avoid having to deal with yet another dependency.
-
-If you are not tied to a specific grid system, you will be pleased to know there are two top-notch Sass powered grid engines out there: [Susy](http://susy.oddbird.net/) and [Singularity](http://singularity.gs/). Both do much more than you will ever need so you can pick the one you prefer between these two and be sure all your edge cases&mdash;even the most nifty ones&mdash;will be covered. If you ask me, Susy has a slightly better community, but that’s my opinion.
-
-Or you can head over to something a bit more casual, like [csswizardry-grids](https://github.com/csswizardry/csswizardry-grids). All in all, the choice will not have much of an impact on your coding style, so this is pretty much up to you at this point.
-
-## SCSS-lint
-
-Linting code is very important. Usually, following guidelines from a styleguide helps reducing the amount of code quality mistakes but nobody’s perfect and there are always things to improve. So you could say that linting code is as important as commenting it.
-
-[SCSS-lint](https://github.com/causes/scss-lint) is a tool to help you keep your SCSS files clean and readable. It is fully customisable and easy to integrate with your own tools.
-
-Fortunately, SCSS-lint recommendations are very similar to those described in this document. In order to configure SCSS-lint according to Sass Guidelines, may I recommend the following setup:
-
-{% include snippets/tools/01/index.html %}
-
-If you are not convinced of the necessity to use SCSS-lint, I recommend reading these great articles: [Clean Up your Sass with SCSS-lint](http://blog.martinhujer.cz/clean-up-your-sass-with-scss-lint/), [Improving Sass code quality on theguardian.com](http://www.theguardian.com/info/developer-blog/2014/may/13/improving-sass-code-quality-on-theguardiancom) and [An Auto-Enforceable SCSS Styleguide](http://davidtheclark.com/scss-lint-styleguide/).
-
-<div class="note">
-  <p>If you want to plug SCSS lint into your Grunt build process, you will be pleased to know there is a Grunt plugin for that called <a href="https://github.com/ahmednuaman/grunt-scss-lint">grunt-scss-lint</a>.</p>
-  <p>Also, if you are on the hunt for a neat application that works with SCSS-lint and the like, the guys at <a href="http://thoughtbot.com/">Thoughtbot</a> (Bourbon, Neat…) are working on <a href="https://houndci.com/">Hound</a>.</p>
-</div>
-
-# Too Long; Didn’t read
-
-These guidelines are quite long and sometimes it is good to have them summed up in a shorter version. Below is this summary.
-
-## Key principles
-
-* Having a styleguide is all about **consistency**. If you disagree with some rules from Sass Guidelines, fair enough as long as you are consistent. [↩](#why-a-styleguide)
-* Sass should be kept as simple as it can be. Avoid building complex systems unless absolutely necessary. [↩](#key-principles)
-* Keep in mind that sometimes *KISS* (Keep It Simple, Stupid) is better than *DRY* (Don’t Repeat Yourself). [↩](#key-principles)
-
-## Syntax & formatting
-
-* An indentation is made of two (2) spaces, no tabs. [↩](#syntax--formatting)
-* Lines should be, as much as possible, shorter than 80 characters. Feel free to split them into several lines when necessary. [↩](#syntax--formatting)
-* CSS should be properly written, possibly following the [CSS Guidelines](http://cssguidelin.es) from Harry Roberts. [↩](#syntax--formatting)
-* Whitespace is free, use it to separate items, rules and declarations. Do not hesitate to leave empty lines, it never hurts. [↩](#syntax--formatting)
-
-### Strings
-
-* Declaring the `@charset` directive on top of the stylesheet is highly recommended. [↩](#encoding)
-* Unless applied as CSS identifiers, strings should be quoted using single quotes. URLs should also be quoted. [↩](#strings-as-css-values)
-
-### Numbers
-
-* Sass makes no distinction between numbers, integers, floats so trailing zeros (0) should be omitted. However, leading zeros (0) help readability and should be added. [↩](#zeros)
-* A zero (0) length should not have a unit. [↩](#units)
-* Units manipulation should be thought as arithmetic operations, not string operations. [↩](#units)
-* In order to improve readability, top-level calculations should be wrapped in parentheses. Also, complex math operations might be splitted into smaller chunks. [↩](#calculations)
-* Magic numbers dramatically hurt code maintainability and should be avoided at all time. When in doubt, extensively explain the questionable value. [↩](#magic-numbers)
-
-### Colors
-
-* Colors should be expressed in HSL when possible, then RGB, then hexadecimal (in a lowercase and shortened form). Color keywords should be avoided. [↩](#color-formats)
-* Prefer `mix(..)` instead of `darken(..)` and `lighten(..)` when lightening or darkening a color. [↩](#lightening-and-darkening-colors)
-
-### Lists
-
-* Unless used as a direct mapping to space-separated CSS values, lists should be separated with commas. [↩](#lists)
-* Wrapping parentheses should also be considered to improve readability. [↩](#lists)
-* Inlined lists should not have a trailing comma, multi-line lists should have it. [↩](#lists)
-
-### Maps
-
-* Maps containing more than a single pair are written on several lines. [↩](#maps)
-* To help maintainability, the last pair of a map should have a trailing comma. [↩](#maps)
-* Map keys that happen to be strings should be quoted as any other string. [↩](#maps)
-
-### Declaration sorting
-
-* The system used for declaration sorting (alphabetical, by type, etc.) doesn’t matter as long as it is consistent. [↩](#declaration-sorting)
-
-### Selector nesting
-
-* Avoid selector nesting when it is not needed (which represents most of the cases). [↩](#selector-nesting)
-* Use selector nesting for pseudo-classes and pseudo-elements. [↩](#selector-nesting)
-* Media queries can also be nested inside their relevant selector. [↩](#selector-nesting)
-
-## Naming conventions
-
-* It is best to stick to CSS naming conventions which are (except a few errors) lowercase and hyphen-delimited. [↩](#naming-conventions)
-
-## Commenting
-
-* CSS is a tricky language; do not hesitate to write very extensive comments about things that look (or are) fishy. [↩](#commenting)
-* For variables, functions, mixins and placeholders establishing a public API, use SassDoc comments. [↩](#documentation)
-
-## Variables
-
-* Do use the `!default` flag for any variable part of a public API that can be safely changed. [↩](#default-flag)
-* Do not use the `!global` flag at root level as it might constitue a violation of Sass syntax in the future. [↩](#global-flag)
-
-## Extend
-
-* Stick to extending placeholders, not existing CSS selectors. [↩](#extend)
-* Extend a placeholder as few times as possible in order to avoid side effects. [↩](#extend)
